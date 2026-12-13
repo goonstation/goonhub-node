@@ -1,3 +1,10 @@
 node_modules
 .env
+.dev.vars
 *.log
+*.txt
+hubdata
+hubclient.js
+banner_*.png
+.wrangler
+src/generated/

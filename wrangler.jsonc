@@ -1,0 +1,50 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "goonhub-node",
+	"main": "src/index.js",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat"],
+
+	// Serve on the existing hostname. The zone must be on this Cloudflare account.
+	"routes": [{ "pattern": "node.goonhub.com", "custom_domain": true }],
+	"workers_dev": false,
+
+	"observability": { "enabled": true },
+
+	// One run a minute covers the status warm-up, banner pre-generation and the
+	// BYOND hub fetch. See src/tasks.js.
+	"triggers": { "crons": ["* * * * *"] },
+
+	// All game server traffic, caching and stored data lives in one Durable Object.
+	"durable_objects": {
+		"bindings": [{ "name": "BYOND_LINK", "class_name": "ByondLink" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["ByondLink"] }],
+
+	// Roughly the old limit of 300 requests per 5 minutes per IP.
+	// Counted per Cloudflare location, not globally.
+	"ratelimits": [
+		{
+			"name": "RATE_LIMITER",
+			"namespace_id": "1001",
+			"simple": { "limit": 60, "period": 60 }
+		}
+	],
+
+	"vars": {
+		"ENVIRONMENT": "production",
+		// How long to wait on a game server before giving up, in milliseconds.
+		"TOPIC_TIMEOUT_MS": "20000",
+		// Replaces the old servers.conf file. Redeploy to change it.
+		"GAME_SERVERS": {
+			"main1": { "active": true, "address": "goon1.goonhub.com", "port": 26100 },
+			"main2": { "active": false, "address": "goon2.goonhub.com", "port": 26200 },
+			"main3": { "active": true, "address": "goon3.goonhub.com", "port": 26300 },
+			"main4": { "active": true, "address": "goon4.goonhub.com", "port": 26400 },
+			"main5": { "active": true, "address": "goon5.goonhub.com", "port": 26500 },
+			"dev": { "active": true, "address": "goondev.goonhub.com", "port": 26900 }
+		}
+	}
+	// Secrets, set with `wrangler secret put <NAME>`:
+	//   API_PRIVATE_USER, API_PRIVATE_PASS  (basic auth for /wiz routes)
+}
