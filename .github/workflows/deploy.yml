@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci --omit=optional
+      - run: npm ci
 
       # The hub client and word lists can't be in the repo, so they come from
       # repository secrets and are bundled into the Worker at deploy time.

@@ -5,7 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"prepare-private": "node scripts/prepare-private.js",
-		"build-banner-atlas": "node scripts/build-banner-atlas.js",
+		"build-banner-atlas": "npm --prefix tools/banner-atlas ci && node tools/banner-atlas/build.js",
 		"dev": "npm run prepare-private && wrangler dev --test-scheduled",
 		"deploy": "npm run prepare-private && wrangler deploy",
 		"test": "npm run prepare-private && vitest run",
@@ -19,9 +19,6 @@
 		"globals": "^16.5.0",
 		"vitest": "~4.1.0",
 		"wrangler": "^4.173.1"
-	},
-	"optionalDependencies": {
-		"canvas": "^3.2.3"
 	},
 	"dependencies": {
 		"byond-wire": "^0.1.2"

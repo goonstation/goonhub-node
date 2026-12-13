@@ -9,7 +9,7 @@ export default [
 		languageOptions: { globals: { ...globals.serviceworker } },
 	},
 	{
-		files: ['scripts/**/*.js', 'test/fake-byond-server.js', 'test/global-setup.js', '*.config.js'],
+		files: ['scripts/**/*.js', 'tools/**/*.js', 'test/fake-byond-server.js', 'test/global-setup.js', '*.config.js'],
 		languageOptions: { globals: { ...globals.node } },
 	},
 ]

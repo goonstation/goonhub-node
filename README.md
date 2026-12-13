@@ -32,8 +32,8 @@ cron, every minute ──> runScheduledTasks()   status warm-up, banner pre-rend
 - **Banners** are drawn without a native canvas. Glyphs from the Play font are
   pre-rendered into `src/banners/atlas-data.js` and composited onto the base
   image at request time. Regenerate the atlas with `npm run build-banner-atlas`
-  (needs the optional `canvas` dependency) if the fonts, base images or text
-  styles in `scripts/build-banner-atlas.js` change.
+  if the fonts, base images or text styles in `tools/banner-atlas/build.js`
+  change. `canvas` is only a dependency of that folder, not of the Worker.
 - **Rate limit**: 60 requests per minute per IP, counted per Cloudflare location.
 - **Configured servers** (the old `servers.conf`) live in `GAME_SERVERS` in
   `wrangler.jsonc`. Redeploy to change them.

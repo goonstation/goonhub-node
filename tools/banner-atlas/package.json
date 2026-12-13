@@ -1,0 +1,12 @@
+{
+	"name": "goonhub-node-banner-atlas",
+	"private": true,
+	"type": "module",
+	"description": "Builds src/banners/atlas-data.js. Separate from the main project so the Worker and CI never install canvas.",
+	"dependencies": {
+		"canvas": "3.2.5"
+	},
+	"allowScripts": {
+		"canvas@3.2.5": true
+	}
+}

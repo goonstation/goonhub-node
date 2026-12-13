@@ -13,7 +13,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      # canvas is only needed to rebuild the banner atlas
-      - run: npm ci --omit=optional
+      - run: npm ci
       - run: npm run lint
       - run: npm test
