@@ -1,0 +1,43 @@
+name: Deploy
+
+# Run by hand from the Actions tab.
+on:
+  workflow_dispatch:
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      # The hub client and word lists can't be in the repo, so they come from
+      # repository secrets and are bundled into the Worker at deploy time.
+      # HUBCLIENT_JS is the file in base64, on one line, so GitHub's log masking
+      # doesn't blank out common lines of code. Create it with:
+      #   base64 -w0 bin/hub-client/hubclient.js | gh secret set HUBCLIENT_JS
+      # The word lists are plain text, e.g.:
+      #   gh secret set HUB_ADULT_TXT < bin/hub-client/adult.txt
+      - name: Write private files
+        env:
+          HUBCLIENT_JS: ${{ secrets.HUBCLIENT_JS }}
+          HUB_ILLEGAL_TXT: ${{ secrets.HUB_ILLEGAL_TXT }}
+          HUB_ADULT_TXT: ${{ secrets.HUB_ADULT_TXT }}
+        run: |
+          for name in HUBCLIENT_JS HUB_ILLEGAL_TXT HUB_ADULT_TXT; do
+            if [ -z "${!name}" ]; then echo "$name secret is not set"; exit 1; fi
+          done
+          printf '%s' "$HUBCLIENT_JS" | base64 -d > bin/hub-client/hubclient.js
+          printf '%s\n' "$HUB_ILLEGAL_TXT" > bin/hub-client/illegal.txt
+          printf '%s\n' "$HUB_ADULT_TXT" > bin/hub-client/adult.txt
+
+      - run: npm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

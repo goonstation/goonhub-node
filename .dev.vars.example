@@ -1,0 +1,4 @@
+# Copy to .dev.vars for `npm run dev`. Not used in production.
+ENVIRONMENT=development
+API_PRIVATE_USER=user
+API_PRIVATE_PASS=password
